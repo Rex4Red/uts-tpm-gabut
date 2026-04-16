@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0f0f1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Quiz TPM - Mobile Computing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0f0f1a;--card:#1a1a2e;--border:#2a2a4a;--purple:#7c3aed;--purple-d:#6d28d9;
+--green:#10b981;--red:#ef4444;--orange:#f59e0b;--blue:#3b82f6;
+--t1:#f1f5f9;--t2:#94a3b8;--dim:#64748b;--dimmed:#3a3a5a;--retry:#4a2080;--retry-t:#e0b0ff}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t1);
+display:flex;flex-direction:column;overscroll-behavior:none}
+
+/* SCREENS */
+.scr{display:none;flex-direction:column;height:100%;width:100%}
+.scr.active{display:flex}
+
+/* START */
+#start{justify-content:center;align-items:center;padding:24px;text-align:center;overflow-y:auto}
+.logo{font-size:64px;margin-bottom:8px}
+.title{font-size:30px;font-weight:800;color:var(--purple)}
+.sub{font-size:14px;color:var(--t2);margin-top:2px}
+.sub2{font-size:12px;color:var(--dim);margin-top:2px;margin-bottom:20px}
+.info{width:100%;max-width:400px}
+.icard{background:var(--card);border:1px solid var(--border);border-radius:12px;
+padding:11px 16px;margin-bottom:7px;display:flex;align-items:center;gap:10px;font-size:13px}
+.icard .l{color:var(--t2)}.icard .v{color:var(--t1);font-weight:600}
+.btn-go{background:var(--purple);color:#fff;border:none;border-radius:16px;
+padding:16px 48px;font-size:18px;font-weight:700;cursor:pointer;margin-top:24px;
+font-family:inherit;transition:transform .1s;width:100%;max-width:400px}
+.btn-go:active{transform:scale(.96);background:var(--purple-d)}
+
+/* QUIZ */
+#quiz{overflow:hidden}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;flex-shrink:0}
+.qcount{font-size:13px;color:var(--t2);display:flex;align-items:center;gap:8px}
+.retry-tag{background:var(--retry);color:var(--retry-t);font-size:10px;font-weight:700;
+padding:2px 8px;border-radius:6px}
+.scores{display:flex;align-items:center;gap:8px}
+.streak{font-size:12px;color:var(--orange)}
+.score{font-size:15px;font-weight:700;color:var(--orange)}
+.pbar-wrap{padding:0 16px;flex-shrink:0}
+.pbar{height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.pfill{height:100%;background:var(--purple);transition:width .3s;border-radius:3px}
+.retry-banner{background:var(--retry);margin:8px 16px 0;padding:8px 12px;border-radius:10px;
+text-align:center;font-size:12px;font-weight:600;color:var(--retry-t);flex-shrink:0}
+.qcard{background:var(--card);border:1px solid var(--border);border-radius:16px;
+padding:18px;margin:12px 16px;flex-shrink:0}
+.qtxt{font-size:15px;font-weight:700;line-height:1.55}
+.opts{flex:1;overflow-y:auto;padding:0 16px 8px;-webkit-overflow-scrolling:touch}
+.opt{border:none;border-radius:14px;padding:15px 16px;font-size:14px;font-weight:600;
+color:#fff;cursor:pointer;text-align:left;font-family:inherit;transition:all .12s;
+line-height:1.45;display:flex;align-items:flex-start;gap:8px;width:100%;margin-bottom:9px}
+.opt .ol{flex-shrink:0;opacity:.85;font-weight:800}
+.opt:active:not(.done){transform:scale(.97)}
+.opt.correct{background:var(--green)!important}
+.opt.wrong{background:var(--red)!important}
+.opt.dim{background:var(--dimmed)!important;color:#888}
+.opt.done{pointer-events:none}
+.c0{background:#e74c3c}.c1{background:#3498db}.c2{background:#f39c12}.c3{background:#2ecc71}.c4{background:#9b59b6}
+.botbar{display:flex;align-items:center;gap:8px;padding:10px 16px 14px;
+border-top:1px solid var(--border);flex-shrink:0;min-height:56px}
+.fb{font-size:13px;font-weight:700;flex:1;line-height:1.4;overflow:hidden;
+text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.fb-ok{color:var(--green)}.fb-no{color:var(--red)}
+.btn-nav{border:none;border-radius:12px;padding:12px 20px;font-size:14px;
+font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .12s;flex-shrink:0}
+.btn-nav:active{transform:scale(.96)}
+.btn-back{background:var(--dimmed);color:var(--t2)}
+.btn-next{background:var(--purple);color:#fff}
+.btn-fwd{background:var(--blue);color:#fff}
+
+/* RESULT */
+#result{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 16px 40px;align-items:center}
+.ge{font-size:56px}.gt{font-size:26px;font-weight:800;margin-top:4px}
+.sb{font-size:22px;font-weight:800;color:var(--purple);margin:6px 0 14px}
+.srow{display:flex;gap:6px;width:100%;max-width:420px}
+.scard{flex:1;background:var(--card);border:1px solid var(--border);border-radius:12px;
+padding:10px 6px;text-align:center}
+.sv{font-size:15px;font-weight:700}.sl{font-size:9px;color:var(--t2);margin-top:2px}
+.timer{font-size:13px;color:var(--t2);margin:8px 0 16px}
+.rh{font-size:16px;font-weight:700;align-self:flex-start;margin-bottom:10px}
+.rcard{border-radius:10px;padding:12px;margin-bottom:6px;border:1px solid;text-align:left;width:100%;max-width:420px}
+.rcard.ok{background:#14201680;border-color:var(--green)}
+.rcard.no{background:#20141480;border-color:var(--red)}
+.rh2{font-size:13px;font-weight:600;margin-bottom:3px}
+.rq{font-size:11px;color:var(--t2);line-height:1.4;margin-bottom:3px}
+.ra{font-size:11px;color:var(--green);font-weight:600}
+.brow{display:flex;gap:12px;margin-top:20px;width:100%;max-width:420px}
+.brow button{flex:1;border:none;border-radius:14px;padding:14px;font-size:16px;
+font-weight:700;cursor:pointer;font-family:inherit;color:#fff}
+.brow .br{background:var(--purple)}.brow .bq{background:var(--dimmed)}
+</style>
+</head>
+<body>
+
+<!-- START -->
+<div id="start" class="scr active">
+<div class="logo">📱</div>
+<div class="title">Quiz TPM</div>
+<div class="sub">Mobile Computing IF-D • ETS 2026</div>
+<div class="sub2">SPADA UPN "Veteran" Yogyakarta</div>
+<div class="info">
+<div class="icard">📝 <span class="l">Soal:</span><span class="v">65 Pilihan Ganda</span></div>
+<div class="icard">🚫 <span class="l">Waktu:</span><span class="v">Tanpa batas</span></div>
+<div class="icard">🔄 <span class="l">Retry:</span><span class="v">Soal salah diulang 1x</span></div>
+<div class="icard">🎯 <span class="l">Target:</span><span class="v">Jawab semua benar!</span></div>
+</div>
+<button class="btn-go" onclick="startQuiz()">🚀 MULAI QUIZ</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="scr">
+<div class="topbar">
+<div class="qcount"><span id="qcount"></span><span id="retryTag" class="retry-tag" style="display:none">🔄 RETRY</span></div>
+<div class="scores"><span id="streak" class="streak"></span><span id="score" class="score">🏆 0</span></div>
+</div>
+<div class="pbar-wrap"><div class="pbar"><div class="pfill" id="pfill"></div></div></div>
+<div id="retryBanner" class="retry-banner" style="display:none">🔄 Soal ini diulang karena tadi salah — coba lagi!</div>
+<div class="qcard"><div class="qtxt" id="qtxt"></div></div>
+<div class="opts" id="opts"></div>
+<div class="botbar" id="botbar"></div>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="scr">
+<div class="ge" id="ge"></div>
+<div class="gt" id="gt"></div>
+<div class="sb" id="sb"></div>
+<div class="srow" id="srow"></div>
+<div class="timer" id="timer"></div>
+<div class="rh">📋 Review Jawaban</div>
+<div id="rlist"></div>
+<div class="brow">
+<button class="br" onclick="startQuiz()">🔄 Main Lagi</button>
+<button class="bq" onclick="show('start')">🏠 Menu</button>
+</div>
+</div>
+
+<script>
+const Q=[
+["Android adalah sistem operasi berbasis linux yang menjalankan sebuah aplikasi dari kombinasi bahasa pemrograman...",["XML dan Java","Java dan C++","Java dan PHP","C++ dan XML","Python dan PHP"],0],
+["Mobile technology dapat diimplementasikan secara AOC ataupun SOC, berikut merupakan pernyataan yang benar mengenai AOC dan SOC, kecuali:",["Klien SOC dapat bekerja secara efektif dalam mode terputus sedangkan klien AOC harus terhubung sepanjang waktu","Teknologi klien AOC biasanya memerlukan perangkat Pocket PC atau WinCE","Klien SOC memiliki kemampuan menyimpan data dalam jumlah besar di perangkat seluler","Pembaruan data SOC berlangsung cepat dari sejumlah kecil data dibandingkan klien AOC","Pembaruan data pada SOC dapat terjadi ketika koneksi sinkronisasi tersedia"],1],
+["Apa maksud operator a+=b ?",["a + b = b","a + a = b","a = a + b","a = a.b","a = b"],0],
+["Fungsi new() dalam bahasa Dart adalah...",["Penanda program yang akan dijalankan oleh Java","Untuk mengakhiri program yang sedang dijalankan","Instansiasi obyek","Keperluan pewarisan","Keperluan pewarisan jamak"],2],
+['main() { sum(x:2,z:"5",y:8); } sum ({x,y,String z}) {print(x+y);} What is the output?',["error","9","null","10"],3],
+["main(){ sum(2,5,2); } int sum ({x,y,z}) {print(x+y+z);} What is the output?",["9","error","null","1"],1],
+["Untuk menyimpan data nim siswa yang berisi bilangan desimal, tipe data yang paling tepat digunakan adalah...",["short","double","char","integer","String"],1],
+['String? name = null; print(name); Apa yang dihasilkan dari potongan kode tersebut?',['"null"',"error","null","name?"],2],
+["Apabila pencocokan kode SID tidak cocok dengan database MTSO akan terjadi...",["Hang","UMTS","Roaming","Wireband","full duplex"],2],
+["Area Splitting digunakan untuk membagi suatu area tertentu adalah....",["suatu area yg tingkat interferensinya tinggi","area yang terlalu padat agar layanan dapat tersedia","area perkotaan yang banyak gedung bertingkat","area cell dengan frekuensi daya pancar rendah","untuk area yang jauh dari base station controler"],1],
+["Beberapa aplikasi yang memanfaatkan LBS adalah Google Latitude dan Find My Friends, aspek keunggulan Google Latitude dibandingkan Find My Friends, kecuali:",["Lebih banyak didukung operating system","Tersedia versi Aplikasi Website","Level presisi lokasi yang ditemukan lebih baik","Temporary location sharing dapat dibatasi berdasarkan waktu dan tanggal","Mendukung check into nearby place"],3],
+["Berikut ini adalah beberapa komponen dari LBS, kecuali...",["GPS","Jaringan komunikasi","Piranti mobile","Bluetooth Interface","Aplication Content Provider"],3],
+["Berikut ini adalah cara yg paling ideal untuk menentukan lokasi pengguna yaitu...",["Carrier merepresentasikan geo-code kepada content provider","Base Station Transmiter Mencatat Lokasi Carrier","Pengguna mengaktifkan GPS untuk menemukan lokasi","Content Provider memberikan informasi geo-code dan mengirimkan ke map","Pengguna melakukan request geo-code pada content provider"],3],
+["Berikut ini adalah teknik untuk menentukan location-id...",["ID tracking system","Handset centric","Network Based","Satellite based","Network centric"],4],
+["Berikut ini Kekurangan dari Mobile Technology, Kecuali....",["Harus memenuhi LOS (Line Of Sight)","Security","Izin Penggunaan Frequensi","Tingkat Interferensi yang tinngi","Kompatibilitas Terhadap Perangkat Sejenis"],4],
+["Berikut ini perangkat yang termasuk dalam mobile computing, kecuali.....",["BSC Machine","PDA with bluetooth / IRDA","Laptop With Wireless Lan","Mobile Phone","Wearable Computer"],0],
+["Bluetooth bekerja pada pita pita frekuensi...",["1,5 Ghz","3,2 Ghz","7,2 Ghz","5,8 Ghz","2,4 Ghz"],4],
+["Dalam Android, tahap penerapan recycler view terdapat proses menerapkan layout menggunakan bahasa pemrograman ...",["XML","JSON","Java","Javascript","Kotlin"],0],
+["Dalam Arsitektur Android OS, manakah di bawah ini yang merupakan software pada lapisan Linux Kernel?",["SGL","Dalvik Virtual Machine","Media Framework","Power Management","Core Library"],3],
+["Dalam arsitektur GSM yang digunakan untuk melakukan fungsi telephone switching adalah...",["HLR","VLR","AUC","MSC","EIR"],3],
+["Dari aspek teknologi komunikasi Mobile phone dewasa ini banyak mengadopsi teknologi...",["Packet Switching","Transmisi Pita Lebar Radio","Packet Voice Switching","Transmisi radio dan PSTN","Telephone circuit Switching"],3],
+["Database yang digunakan untuk manajemen dan penyimpanan subcriptions pada teknologi mobile celluler adalah ....",["HLR","VLR","AUC","MSC","EIR"],0],
+["Dibawah ini adalah pernyataan yang tepat mengenai vpn kecuali...",["VPN menggunakan teknologi tunneling and anonimous IP addressing","IP public digunakan dalam VPN untuk tetap terkoneksi di jaringan lokal","VPN dapat memberikan keamanan dalam berinternet","Dengan VPN user dapat tetap terkoneksi dengan server meskipun tidak berada pada LAN","VPN dapat meningkatkan bandwidth sehingga koneksi jaringan lebih stabil"],4],
+["Dibawah ini adalah sejumlah keuntungan menggunakan API ketika mengembangkan aplikasi, kecuali:",["Menyediakan Kompatibilitas","Memberikan Portabilitas yang baik","Meningkatkan keamanan data pada aplikasi","Mudah dimengerti","Efisiensi dalam pengembangan"],2],
+["Dibawah ini merupakan keunggulan dari mobile technology, kecuali:",["Dapat dikustomisasi sesuai kebutuhan personal","Hemat daya dan tahan terhadap interferensi sinyal","Akses informasi mudah, kapanpun dan dimanapun","Mobilitas tinggi dan mereduksi kerumitan kabel","Cocok untuk daerah yang belum terdapat infrastruktur selama masih LOS"],1],
+["Dibawah ini merupakan keunggulan TDMA dibandingkan WCDMA, kecuali:",["Lebih besar dari sisi worldmarket share","Tahan terhadap interferensi gelombang amplifier","Hemat konsumsi daya","Jangkauan sinyal 850/900 Mhz pada kondisi indoor lebih baik","Gelombang radio yang lebih tahan terhadap halangan"],1],
+["Dibawah ini merupakan kondisi yang dapat melemahkan teknologi mobile, kecuali:",["Cuaca dengan hujan lebat, badai dan petir","Jarak yang terlampau jauh dan medan bergunung-gunung","Frekuensi dari Handy Talky dan pemancar radio FM yang bertebaran","Serangan keamanan pada jaringan mobile","Standar frekuensi komunikasi yang belum tersedia"],2],
+["Dibawah ini merupakan pernyataan yang tepat antara webservice dan web API, kecuali:",["Webservice pasti menggunakan API tetapi tidak semua API digunakan sebagai webservice","Webservice menjembatani interaksi antar aplikasi melalui jaringan, API memungkinkan interaksi secara offline","API tidak selalu membutuhkan jaringan, webservice selalu memerlukan jaringan","Webservice memiliki 3 entitas: service provider, service registry, service broadcaster","Style komunikasi API hampir tidak terbatas, webservice hanya menggunakan soap, rest, xml-rpc"],3],
+["Dibawah ini pengkodean karakter dengan lebar tertentu yang biasa digunakan dalam file xml pemrograman android adalah...",["utf-15","utf-10","utf-12","utf-8","utf-9"],3],
+["Dibawah ini termasuk dalam mekanisme pengujian statis, kecuali:",["Melakukan white box test dan bedah source code","Melakukan disassembling","Menguji aplikasi dengan perangkat penguji misalkan selenium","Melakukan source code review and correction","Melakukan reverse engineering"],2],
+["File format teks yang saat ini biasa digunakan untuk pertukaran data, sebagai penghubung antara client dengan API untuk mengakses REST Server...",["JSON","GET","PHP","HTML","HTTP"],0],
+["Fitur-fitur yang didukung oleh android, kecuali...",["Storage","Multi purpose","Connectivity","Multi touch","Media Libraries"],1],
+["Interpreter yang mengeksekusi file.dex untuk melakukan fungsi threading dan manajemen memory file terbatas pada Android OS adalah...",["Core Library","Resource Manager","Dalvik Virtual Machine","Power Management","Activity Manager"],2],
+["Jenis frekuensi yang digunakan pada bluetooth adalah....",["HSDPA","HSUPA","CDMA","FHSS","WCDMA"],3],
+["Kecepatan maksimum pada wifi berstandar 802.11b adalah...",["5 Mbps","65 Mbps","54 Mbps","11 MBps","100 Mbps"],3],
+["Kecepatan maksimum pada wifi berstandar 802.11n adalah...",["600 Mbps","700 MBps","500 Mbps","100 Mbps","10 Mbps"],0],
+["Kemampuan menyediakan layanan komputasi setiap saat, dimanapun proses komputasinya terselubung seperti tidak dirasakan adalah definisi dari",["Distributed Computing","Cloud Computing","Parallel Computing","Ubiquitous and pervasive computing","Autonomous Computing"],3],
+["Kernel yang berjalan di Sistem operasi iOS adalah....",["Monolithic Kernel","Microkernel","Exokernel","Hybrid Kernel","Doc Kernel"],1],
+["Ketika seorang user mengalami kerugian akibat memberikan data pribadinya pada suatu situs karena user merasa situs tersebut terlihat aman dan resmi, maka situasi ini adalah jenis serangan:",["Malware","Network based attack","Data integrity threats","Social engineering","Resource abuse"],3],
+["Ketika terjadi penurunan kualitas telekomunikasi pada mobile cellular (HP) maka setiap BS di sekitar HP akan mengukur untuk menentukan BS terdekat. Proses ini merupakan definisi dari:",["Roundtip","Roaming","Handshake","Handover","Rollback"],3],
+["Kode status 404 ketika proses respon dari REST Server ke API untuk dilanjutkan ke Client, akan memunculkan pesan yaitu...",["HTTP_METHOD_NOT_ALLOWED","HTTP_BAD_REQUEST","HTTP_NOT_FOUND","HTTP_BAD_GATEWAY","HTTP_NOT_REQUEST"],2],
+["Komponen dibawah ini terdapat pada teknologi webservice kecuali:",["XML messaging (SOAP)","UDP (Data protocol)","Service publication and discovery (UDDI)","Service description (WSDL)","Internet protocol (HTTP, TCP IP)"],1],
+["Layanan ip nirkabel yang menggunakan informasi geografis untuk memberikan layanan informasi lokasi pada pengguna yaitu...",["Internet Maping integration","Enterprise Mobile Service","Mobile Enterprise Solution","Location Based Service","Mobile Technologi communication"],3],
+["Location Based Services atau yang dikenal dengan LBS adalah teknologi....",["Aplikasi telematika yang mampu melakukan komunikasi suara dan text","Aplikasi telematika yang mampu mengidentifikasi perangkat bergerak","Aplikasi telematika yang mampu menemukan arah pengguna mobile","Aplikasi telematika yang mampu menentukan/menemukan lokasi perangkat","Aplikasi telematika yang mampu melacak keberadaan seseorang"],3],
+["Manakah bagian OSI layer dibawah ini yang berkaitan langsung dengan WIFi 802.11?",["Session Layer","Transport Layer","Application Layer","Ethernet layer","Presentation Layer"],3],
+["Manakah dibawah ini yang merupakan pernyataan yang tidak tepat:",["API adalah sekumpulan fungsi, perintah ataupun protokol untuk berinteraksi dengan sistem operasi lain","API menjembatani interaksi aplikasi dengan layer dasar sesuai protokol dan spesifikasi","Emulator pada ADS adalah implementasi API dalam ranah POSIX","Penggunaan API langsung dapat dilakukan tanpa autentikasi hak akses","Pertukaran data dan bussines logic antara consumer dan provider dapat ditangani oleh API"],3],
+["Memberikan Slot waktu frekuensi untuk tiap panggilan merupakan metode akses dari:",["CDMA","HSDPA","MIMO","FDMA","TDMA"],4],
+["Menempatkan setiap panggilan pada frekuensi yang terpisah merupakan metode akses dari.....",["TDMA","HSDPA","FDMA","MIMO","CDMA"],2],
+["Mesin database relasional yang kuat dan ringan yang didesain untuk berjalan pada perangkat sederhana dan pada memori yang rendah disebut dengan...",["MySql","SQLite","PhpMyadmin","SGL","MsSQL"],1],
+["Pada bluetooth yang bertugas melakukan aktifitas protokol tingkat tinggi seperti link setup, autentikasi dan konfigurasi adalah...",["Link Manager","Processor Core","Baseband Controler","SRAM","UART"],0],
+["Pada konsep seluler analog setiap cell terdiri dari beberapa sel...",["7 Cell berbentuk linkaran penuh","7 Cell berbentuk hexagonal","5 Cell berbentuk diagonal","6 Cell berbentuk 4 persegi","Multi cell"],1],
+["Penerapan Aplikasi mobile pada bidang Business to Business salah satunya adalah....",["Mobile Commerce","Mobile Sales Improvement","Mobile Suply Chain","Mobile Payment Gateway","Mobile Sales Marketing"],0],
+["Salah satu keterbatasan piranti mobile adalah latency yg cukup lama, solusi yg tepat untuk meminimalisirnya yaitu...",["Kurangi kebutuhan pengiriman data besar","Optimalkan ukuran paket aplikasi","jangan melakukan komputasi intensif pada piranti","Kurangi round trip pada jaringan","rancang aplikasi yang fleksibel"],3],
+["Salah satu keunggulan dari Code Division Multiple Access adalah...",["cell site yang terbentuk menjadi lebih banyak","fleksibilitas perangkat handset yang digunakan","penekanan cost untuk network infrastruktur","interference dan background noise lebih rendah","teknologi lebih unggul dibanding teknologi komunikasi lain"],3],
+["Salah satu metode Menemukan lokasi/posisi berdasarkan pada sudut yang dibentuk oleh seluler dengan 2 atau lebih tower yaitu...",["Enhanced Observed Time","Time Difference of Arrival","Enhanced Observed of Arrival","Cell of Origin","Angle Of Arrival"],4],
+["Sebuah aktifitas melalui protokol HTTP dimana server memberikan jawaban terhadap permintaan (request) yang dikirim oleh client....",["HTTP Client","HTTP Servlets","HTTP Request","HTTP Response","HTTP Post"],3],
+['Sebuah spesifikasi XML yang menggambarkan bagaimana calon pelanggan dari layanan Web Service bisa belajar tentang kemampuannya disebut....',["XPointer","XML","WSDL","UDDI","XHTML"],3],
+["Sebuah spesifikasi yang berbasis XML untuk mendeskripsikan apa yang akan dilakukan oleh Web Service dan bagaimana mengoperasikannya disebut....",["XML","WSDL","SOAP","XSLT","UDDI"],1],
+["Serangan yang dapat membebani server, memperkecil bitrate dan bandwidth jaringan adalah serangan bertipe:",["Malware","network and web based attack","Social engineering","Resource abuse","Data integrity threats"],3],
+["Spesifikasi yang mendefinisikan tata bahasa XML untuk mengirim (request) dan menanggapi (respond) pesan pada proses Web Service disebut...",["XML","WSDL","SOAP","XPath","UDDI"],2],
+["Standar Wifi 802.11 berikut saling kompatibel, kecuali...",["802.11b","802.11a","802.11ac","802.11g","802.11n"],1],
+["Standar Wifi 802.11 yang biasa digunakan untuk hotspot, kecuali...",["802.11b","802.11a","802.11ac","802.11g","802.11n"],1],
+["Standard komunikasi mobile dari ETSI untuk menjalankan mobile device menggunakan teknologi (2G) digital cellular networks adalah...",["CDMA","GSM","WCDMA","EDGE","FDMA"],1],
+["Teknologi dibawah ini menggunakan sinyal radio digital, kecuali:",["WIMAX","TDMA","WCDMA","FDMA","GPRS"],3],
+["Transmisi pada Global System for Mobile Communication GSM menyediakan sejumlah kanal:",["374 kanal full duplex 25 MHz","365 kanal full duplex 25 MHz","374 kanal full duplex 10 MHz","124 kanal full duplex 25 MHz","124 kanal full duplex 20 MHz"],0]
+];
+
+let qs=[],nextQI=0,sc=0,stk=0,maxStk=0,hist=[],hPos=-1,pendR=null,retried=new Set(),firstRes={},t0=0;
+const $=id=>document.getElementById(id);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');$(id).scrollTop=0}
+
+function startQuiz(){
+  qs=Q.map((q,i)=>({t:q[0],o:q[1],c:q[2],i}));shuffle(qs);
+  nextQI=0;sc=0;stk=0;maxStk=0;hist=[];hPos=-1;pendR=null;retried=new Set();firstRes={};t0=Date.now();
+  show('quiz');advance();
+}
+
+function advance(){
+  if(pendR!==null){const qi=pendR;pendR=null;retried.add(qi);push(qi,true);return}
+  if(nextQI<qs.length){push(nextQI++,false)}else{showRes()}
+}
+
+function push(qi,isRetry){
+  const q=qs[qi],idx=q.o.map((o,i)=>({oi:i,t:o}));shuffle(idx);
+  let cs=0;for(let i=0;i<idx.length;i++)if(idx[i].oi===q.c){cs=i;break}
+  if(hPos<hist.length-1)hist=hist.slice(0,hPos+1);
+  hist.push({qi,isRetry,ans:false,ok:null,sel:null,sh:idx,cs});
+  hPos=hist.length-1;render();
+}
+
+function render(){
+  const e=hist[hPos],q=qs[e.qi],ud=Object.keys(firstRes).length,tot=qs.length,a=e.ans,lb='ABCDE';
+  $('qcount').textContent=`Soal ${Math.min(ud+1,tot)}/${tot}`;
+  $('retryTag').style.display=e.isRetry?'inline':'none';
+  $('retryBanner').style.display=e.isRetry?'block':'none';
+  $('score').textContent=`🏆 ${sc}`;
+  $('streak').textContent=stk>1?`🔥 ${stk}`:'';
+  $('pfill').style.width=`${ud/tot*100}%`;
+  $('qtxt').textContent=q.t;
+
+  const og=$('opts');og.innerHTML='';
+  e.sh.forEach((op,i)=>{
+    const b=document.createElement('button');
+    let cls='opt c'+i%5;
+    if(a){cls+=' done';if(i===e.cs)cls+=' correct';else if(i===e.sel&&!e.ok)cls+=' wrong';else cls+=' dim'}
+    b.className=cls;
+    b.innerHTML=`<span class="ol">${lb[i]}.</span><span>${op.t}</span>`;
+    if(!a)b.onclick=()=>answer(i);
+    og.appendChild(b);
+  });
+
+  const bb=$('botbar');bb.innerHTML='';
+  if(a){
+    if(hPos>0){const bk=mk('button','btn-nav btn-back','← Kembali');bk.onclick=goBack;bb.appendChild(bk)}
+    const fb=document.createElement('span');fb.className='fb '+(e.ok?'fb-ok':'fb-no');
+    fb.textContent=e.ok?'✅ Benar!':`❌ ${q.o[q.c]}`;bb.appendChild(fb);
+    if(hPos===hist.length-1){
+      const more=nextQI<qs.length||pendR!==null;
+      const nx=mk('button','btn-nav btn-next',pendR!==null?'🔄 Retry →':more?'Lanjut →':'🏁 Hasil');
+      nx.onclick=more?advance:showRes;bb.appendChild(nx);
+    }else{
+      const fw=mk('button','btn-nav btn-fwd','Terbaru →');fw.onclick=goLatest;bb.appendChild(fw);
+    }
+  }
+}
+
+function mk(tag,cls,txt){const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e}
+
+function answer(si){
+  const e=hist[hPos];if(e.ans)return;e.ans=true;e.sel=si;
+  const ok=si===e.cs;e.ok=ok;
+  if(ok){sc+=10;stk++;maxStk=Math.max(maxStk,stk)}else{stk=0;if(!e.isRetry&&!retried.has(e.qi))pendR=e.qi}
+  if(!e.isRetry)firstRes[e.qi]=ok;
+  render();
+}
+
+function goBack(){if(hPos>0){hPos--;render()}}
+function goLatest(){hPos=hist.length-1;render()}
+
+function showRes(){
+  show('result');
+  const tot=qs.length,cor=Object.values(firstRes).filter(v=>v).length,pct=tot?cor/tot*100:0;
+  const ts=Math.floor((Date.now()-t0)/1000),m=Math.floor(ts/60),s=ts%60;
+  let ge,gt,gc;
+  if(pct>=90){ge='🏆';gt='SEMPURNA!';gc='var(--green)'}
+  else if(pct>=75){ge='🌟';gt='Luar Biasa!';gc='var(--blue)'}
+  else if(pct>=60){ge='👍';gt='Bagus!';gc='var(--orange)'}
+  else if(pct>=40){ge='📚';gt='Perlu Belajar Lagi';gc='var(--orange)'}
+  else{ge='💪';gt='Jangan Menyerah!';gc='var(--red)'}
+  $('ge').textContent=ge;const g=$('gt');g.textContent=gt;g.style.color=gc;
+  $('sb').textContent=`Skor: ${sc}`;
+  $('srow').innerHTML=[
+    [cor+'/'+tot,'✅ Benar','var(--green)'],[(tot-cor)+'/'+tot,'❌ Salah','var(--red)'],
+    [pct.toFixed(0)+'%','📊 Akurasi','var(--blue)'],[maxStk,'🔥 Streak','var(--orange)']
+  ].map(([v,l,c])=>`<div class="scard"><div class="sv" style="color:${c}">${v}</div><div class="sl">${l}</div></div>`).join('');
+  $('timer').textContent=`⏱️ Waktu: ${m}m ${s}s`;
+  $('rlist').innerHTML=qs.map((q,i)=>{
+    const ok=firstRes[i];if(ok===undefined)return'';
+    const cl=ok?'ok':'no',ic=ok?'✅':'❌',sh=q.t.length>80?q.t.slice(0,80)+'...':q.t;
+    return`<div class="rcard ${cl}"><div class="rh2">${ic} Soal ${i+1}</div><div class="rq">${sh}</div><div class="ra">Jawaban: ${q.o[q.c]}</div></div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
